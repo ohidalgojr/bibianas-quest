@@ -210,10 +210,11 @@ func _render_shop() -> void:
 			panels.buy_skill()
 			_render(), IconRegistry.texture_for("skill", str(skill["id"])))
 		learn.disabled = not bool(skill["can_buy"])
-	var reroll: Button = _footer_button("Atualizar: %d ouro" % int(view["reroll_cost"]), func() -> void:
-		panels.reroll()
-		_render())
-	reroll.disabled = not bool(view["can_reroll"])
+	# "Atualizar" só aparece quando dá para pagar; um botão apagado só confunde (ADR-0070).
+	if bool(view["can_reroll"]):
+		_footer_button("Atualizar: %d ouro" % int(view["reroll_cost"]), func() -> void:
+			panels.reroll()
+			_render())
 	_footer_button("Seguir", func() -> void: closed.emit())
 
 

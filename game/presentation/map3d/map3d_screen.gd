@@ -27,12 +27,13 @@ const FOG_AHEAD_BASE: float = 0.38
 const FOG_AHEAD_MAX: float = 0.7
 const FOG_BOSS: float = 0.4
 const REWARD_HINT: Dictionary = {
-	MapNode.Kind.BATTLE: "ouro", MapNode.Kind.AMBUSH: "emboscada", MapNode.Kind.ELITE: "equip. raro",
+	MapNode.Kind.BATTLE: "", MapNode.Kind.AMBUSH: "emboscada", MapNode.Kind.ELITE: "equip. raro",
 	MapNode.Kind.CHEST: "baú", MapNode.Kind.EVENT: "evento", MapNode.Kind.BONFIRE: "fogueira",
 	MapNode.Kind.MINI_BOSS: "raro garantido", MapNode.Kind.BOSS: "chefe",
 }
 
 var view: MapView
+var _weakest_option_level: int = 0
 ## 0 deixa tudo instantâneo (testes); 1 é a velocidade normal.
 var time_scale: float = 1.0
 var layout: Map3DLayout
@@ -607,6 +608,7 @@ func _rebuild_overlay() -> void:
 		child.queue_free()
 	_taps.clear()
 	_bubbles.clear()
+	_weakest_option_level = _weakest_fight_option_level()
 	for info: Dictionary in view.nodes():
 		var state: MapView.State = info["state"]
 		if state != MapView.State.OPTION and state != MapView.State.BOSS:
@@ -644,12 +646,31 @@ func _make_bubble(node: MapNode, info: Dictionary) -> HBoxContainer:
 		row.add_child(badge)
 	if node.is_fight():
 		row.add_child(_pill("Nv %d" % node.level, VisualTheme.COLOR_DANGER.darkened(0.15)))
+		# Poder que a luta dá (só leitura de RunRules.power_gain, ADR-0070) e perigo relativo entre as opções.
+		var gain: float = RunRules.power_gain(node.level, RunRules.enemy_type_for(node.kind, node.is_mutated()))
+		row.add_child(_pill("+%s Poder" % ("%.1f" % gain).replace(".", ","), Color(0.16, 0.38, 0.4)))
+		if info["state"] == MapView.State.OPTION and _weakest_option_level > 0 and node.level > _weakest_option_level:
+			row.add_child(_pill("mais forte", Color(0.5, 0.14, 0.14)))
 	if node.is_mutated():
 		row.add_child(_pill("mutado", Color(0.45, 0.2, 0.6)))
 	var hint: String = str(REWARD_HINT.get(node.kind, ""))
 	if not hint.is_empty():
 		row.add_child(_pill(hint, Color(0.62, 0.48, 0.12)))
 	return row
+
+
+## Menor nível entre as lutas escolhíveis agora: a régua do "mais forte" (0 se há menos de duas lutas).
+func _weakest_fight_option_level() -> int:
+	var lowest: int = 0
+	var count: int = 0
+	for info: Dictionary in view.nodes():
+		if info["state"] != MapView.State.OPTION:
+			continue
+		var option: MapNode = view.run.map.node_by_id(int(info["id"]))
+		if option.is_fight():
+			count += 1
+			lowest = option.level if lowest == 0 else mini(lowest, option.level)
+	return lowest if count >= 2 else 0
 
 
 func _pill(text: String, color: Color) -> Label:

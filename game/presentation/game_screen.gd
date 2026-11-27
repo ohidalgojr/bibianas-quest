@@ -260,6 +260,10 @@ func _after_action() -> void:
 			_show_map_under_panel()
 			if _reward_pending:
 				_show_reward()
+			elif run.shop_is_useless():
+				# Ouro menor que tudo o que a loja vende e nada para vender: não abre a tela (ADR-0070).
+				run.leave_shop()
+				_after_action()
 			else:
 				_show_shop()
 		RunState.Phase.CAMPFIRE:

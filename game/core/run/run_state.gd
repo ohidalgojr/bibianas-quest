@@ -901,6 +901,18 @@ func sell_drop() -> bool:
 	return true
 
 
+## A loja não tem o que fazer: nenhum drop pendente e ouro menor que o item mais barato que ela poderia vender
+## e que a skill (ADR-0070). A tela a pula, sem mexer em nenhum sorteio.
+func shop_is_useless() -> bool:
+	if phase != Phase.SHOP or not pending_drop.is_empty() or can_buy_skill():
+		return false
+	for item_id: Variant in data.items.keys():
+		var item: Dictionary = data.items[item_id]
+		if int(item["price"]) > 0 and str(item["rarity"]) != "rare" and gold >= item_price(str(item_id)):
+			return false
+	return true
+
+
 func leave_shop() -> bool:
 	if phase != Phase.SHOP:
 		return false

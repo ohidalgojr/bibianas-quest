@@ -72,7 +72,9 @@ func test_full_run_through_the_screens() -> void:
 				_press(_game, "Equipar")
 				if _press(_game, "Continuar"):
 					rewards += 1
-				assert_true(_press(_game, "Seguir"))
+				# Loja sem o que vender é pulada (ADR-0070); quando abre, "Seguir" sai dela.
+				if run.phase == RunState.Phase.SHOP:
+					assert_true(_press(_game, "Seguir"))
 			RunState.Phase.CAMPFIRE:
 				_press(_game, "Acender")
 				_press(_game, "Descansar")

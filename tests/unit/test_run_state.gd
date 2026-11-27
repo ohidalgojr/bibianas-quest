@@ -87,6 +87,24 @@ func test_victory_gives_power_gold_and_opens_shop() -> void:
 	assert_eq(run.options()[0].layer, 2, "segue para a próxima camada")
 
 
+## ADR-0070: loja sem o que vender ao jogador (ouro menor que tudo, sem drop) é pulada pela tela.
+func test_shop_is_useless_only_when_nothing_is_affordable() -> void:
+	var run: RunState = _run()
+	var node: MapNode = _force_option(run, MapNode.Kind.BATTLE, "giant_rat", 1)
+	run.choose_node(node.id)
+	_win(run)
+	run.finish_fight()
+	assert_eq(run.phase, RunState.Phase.SHOP)
+	run.pending_drop = ""
+	run.gold = 5
+	assert_true(run.shop_is_useless(), "5 de ouro não compra nada")
+	run.gold = 400
+	assert_false(run.shop_is_useless(), "com 400 de ouro há o que comprar")
+	run.gold = 5
+	run.pending_drop = "worn_longsword"
+	assert_false(run.shop_is_useless(), "drop pendente: decisão de equipar ou vender")
+
+
 func test_hp_and_mp_persist_between_fights() -> void:
 	var run: RunState = _run()
 	_force_option(run, MapNode.Kind.BATTLE)
