@@ -25,9 +25,13 @@ func after_all() -> void:
 
 
 func test_catalog_respects_permanent_numeric_bonus_cap() -> void:
-	assert_eq(SanctuaryRules.catalog().size(), 4)
-	assert_eq(SanctuaryRules.wing_catalog("library").size(), 2)
-	assert_eq(SanctuaryRules.wing_catalog("arsenal").size(), 2)
+	assert_eq(SanctuaryRules.catalog().size(), 10, "ADR-0071: 10 melhorias")
+	assert_eq(SanctuaryRules.wing_catalog("library").size(), 5)
+	assert_eq(SanctuaryRules.wing_catalog("arsenal").size(), 5)
+	for entry: Dictionary in SanctuaryRules.catalog():
+		assert_between(int(entry["cost"]), 12, 40, "custo de %s" % str(entry["id"]))
+	assert_lte(SanctuaryRules.SMITH_STRENGTH_PERCENT, SanctuaryRules.MAX_PERMANENT_BONUS_PERCENT)
+	assert_lte(SanctuaryRules.COLLECTOR_GOLD_PERCENT, SanctuaryRules.MAX_PERMANENT_BONUS_PERCENT)
 	assert_lte(SanctuaryRules.IRON_SKIN_HP_PERCENT, SanctuaryRules.MAX_PERMANENT_BONUS_PERCENT,
 		"bônus permanente de HP respeita o teto de +10% do GDD §9")
 	assert_lte(SanctuaryRules.IRON_SKIN_DEF_PERCENT, SanctuaryRules.MAX_PERMANENT_BONUS_PERCENT,
@@ -74,6 +78,32 @@ func test_meta_unlocks_apply_to_run_state_and_survive_run_save() -> void:
 	var loaded: RunState = RunSave.from_dict(_data, saved)
 	assert_not_null(loaded)
 	assert_eq(loaded.meta_unlocks, meta_run.meta_unlocks)
+
+
+## ADR-0071: cada melhoria nova tem um efeito mensurável numa Descida.
+func test_new_upgrades_apply_their_effects() -> void:
+	var base: RunState = RunState.new(_data, 21)
+	var all_new: Array[String] = ["tome_of_breath", "gravedigger_chronicle", "luck_almanac", "potion_belt", "smith_edge", "collector_purse"]
+	var meta: RunState = RunState.new(_data, 21, "warrior", [], 0, null, false, all_new)
+	assert_true(meta.learned_skills.has("second_wind"), "Tomo do Segundo Fôlego ensina a skill")
+	assert_eq(meta.consumable_count("murky_potion"), base.consumable_count("murky_potion") + 1, "Cinto de Poções")
+	assert_eq(meta.player_stats().luck, base.player_stats().luck + 2, "Almanaque da Sorte")
+	assert_gt(meta.player_stats().strength, base.player_stats().strength, "Lâmina do Ferreiro sobe FOR")
+	assert_lte(meta.player_stats().strength, roundi(base.player_stats().strength * 1.10), "respeita o teto de +10%")
+	# Bolsa do Cobrador: +10% (mínimo +1) em todo ouro ganho.
+	var gold_before: int = meta.gold
+	meta._gain_gold(50, "test")
+	assert_eq(meta.gold - gold_before, 55)
+	var plain_before: int = base.gold
+	base._gain_gold(50, "test")
+	assert_eq(base.gold - plain_before, 50, "sem a Bolsa, nada muda")
+	# Crônica do Coveiro: 1 Brasa a mais ao acender.
+	var node: MapNode = meta.options()[0]
+	node.kind = MapNode.Kind.BONFIRE
+	node.enemy_id = ""
+	assert_true(meta.choose_node(node.id))
+	assert_true(meta.light_campfire())
+	assert_eq(meta.embers, RunRules.EMBERS + 1)
 
 
 func test_bestiary_records_kills_and_deaths_for_all_enemies() -> void:

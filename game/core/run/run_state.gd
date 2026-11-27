@@ -115,6 +115,10 @@ func _init(game_data: GameData, run_seed: int, run_class: String = "warrior", ru
 		gold += SanctuaryRules.PROVISIONS_STARTING_GOLD
 		if total_consumables() < RunRules.MAX_CONSUMABLES:
 			consumables[SanctuaryRules.PROVISIONS_STARTING_ITEM] = consumable_count(SanctuaryRules.PROVISIONS_STARTING_ITEM) + 1
+	if meta_unlocks.has("tome_of_breath") and not learned_skills.has(SanctuaryRules.BREATH_STARTING_SKILL) and learned_skills.size() < RunRules.MAX_SKILLS:
+		learned_skills.append(SanctuaryRules.BREATH_STARTING_SKILL)
+	if meta_unlocks.has("potion_belt") and total_consumables() < RunRules.MAX_CONSUMABLES:
+		consumables[SanctuaryRules.BELT_STARTING_ITEM] = consumable_count(SanctuaryRules.BELT_STARTING_ITEM) + 1
 	var stats: Stats = player_stats()
 	hp = stats.max_hp
 	mp = stats.max_mp
@@ -167,6 +171,10 @@ func _stats_for(worn: Dictionary) -> Stats:
 	if meta_unlocks.has("blessing_iron_skin"):
 		stats.max_hp = roundi(stats.max_hp * (1.0 + SanctuaryRules.IRON_SKIN_HP_PERCENT / 100.0))
 		stats.defense = roundi(stats.defense * (1.0 + SanctuaryRules.IRON_SKIN_DEF_PERCENT / 100.0))
+	if meta_unlocks.has("smith_edge"):
+		stats.strength = roundi(stats.strength * (1.0 + SanctuaryRules.SMITH_STRENGTH_PERCENT / 100.0))
+	if meta_unlocks.has("luck_almanac"):
+		stats.luck += SanctuaryRules.LUCK_ALMANAC_BONUS
 	for slot: String in worn:
 		var mods: Dictionary = data.items[worn[slot]].get("stats", {})
 		for key: String in mods:
@@ -771,7 +779,7 @@ func light_campfire() -> bool:
 	consumables[RunRules.FIREWOOD_ID] = consumable_count(RunRules.FIREWOOD_ID) - 1
 	_emit(RunEvent.Type.ITEM_USED, RunRules.FIREWOOD_ID, 1)
 	campfire_lit = true
-	embers = RunRules.EMBERS
+	embers = RunRules.EMBERS + (SanctuaryRules.GRAVEDIGGER_EXTRA_EMBERS if meta_unlocks.has("gravedigger_chronicle") else 0)
 	if meta_unlocks.has("tome_of_edge") and data.campfire_skills.has(SanctuaryRules.EDGE_CAMPFIRE_BUFF):
 		buffs[SanctuaryRules.EDGE_CAMPFIRE_BUFF] = maxi(
 			int(buffs.get(SanctuaryRules.EDGE_CAMPFIRE_BUFF, 0)), SanctuaryRules.EDGE_CAMPFIRE_COMBATS)
@@ -1342,6 +1350,8 @@ func _gain_power(amount: float) -> void:
 
 
 func _gain_gold(amount: int, source: String) -> void:
+	if meta_unlocks.has("collector_purse") and amount > 0:
+		amount += maxi(roundi(amount * SanctuaryRules.COLLECTOR_GOLD_PERCENT / 100.0), 1)
 	gold += amount
 	_emit(RunEvent.Type.GOLD, source, amount)
 

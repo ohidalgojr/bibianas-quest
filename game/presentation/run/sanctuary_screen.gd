@@ -100,6 +100,8 @@ func _rebuild() -> void:
 		echoes_row.add_child(echo_icon)
 	echoes_label = _label("Ecos disponíveis: %d  |  Desbloqueios: %d/%d" % [
 		echoes, unlocks.size(), SanctuaryRules.UPGRADES.size()], 17, HORIZONTAL_ALIGNMENT_CENTER)
+	# Sem EXPAND_FILL o texto com quebra de linha colapsa para uma coluna de letras ao lado do ícone.
+	echoes_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	echoes_row.add_child(echoes_label)
 	root.add_child(echoes_row)
 

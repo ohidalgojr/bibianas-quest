@@ -12,6 +12,13 @@ const PROVISIONS_STARTING_ITEM: String = "dirty_ether"
 const FURY_STARTING_SKILL: String = "war_cry"
 const EDGE_CAMPFIRE_BUFF: String = "sharpen_edge"
 const EDGE_CAMPFIRE_COMBATS: int = 2
+## ADR-0071: melhorias novas. Bônus numéricos permanentes ficam abaixo do teto de +10% (GDD §9).
+const BREATH_STARTING_SKILL: String = "second_wind"
+const GRAVEDIGGER_EXTRA_EMBERS: int = 1
+const LUCK_ALMANAC_BONUS: int = 2
+const BELT_STARTING_ITEM: String = "murky_potion"
+const SMITH_STRENGTH_PERCENT: int = 6
+const COLLECTOR_GOLD_PERCENT: int = 10
 
 const UPGRADES: Array[Dictionary] = [
 	{
@@ -41,6 +48,48 @@ const UPGRADES: Array[Dictionary] = [
 		"name": "Fardo do Viajante",
 		"cost": 18,
 		"description": "Bibiana inicia toda Descida com +35 moedas de ouro e 1 Éter Sujo extra.",
+	},
+	{
+		"id": "tome_of_breath",
+		"wing": "library",
+		"name": "Tomo do Segundo Fôlego",
+		"cost": 22,
+		"description": "Bibiana inicia toda Descida com Segundo Fôlego já aprendido no grimório.",
+	},
+	{
+		"id": "gravedigger_chronicle",
+		"wing": "library",
+		"name": "Crônica do Coveiro",
+		"cost": 26,
+		"description": "Cada fogueira acesa dá 1 Brasa a mais: mais descanso, tratamento ou preparo.",
+	},
+	{
+		"id": "luck_almanac",
+		"wing": "library",
+		"name": "Almanaque da Sorte",
+		"cost": 30,
+		"description": "+2 de SORTE em toda Descida: melhora drops e ouro de baús.",
+	},
+	{
+		"id": "potion_belt",
+		"wing": "arsenal",
+		"name": "Cinto de Poções",
+		"cost": 14,
+		"description": "Bibiana inicia toda Descida com 1 Poção Turva a mais.",
+	},
+	{
+		"id": "smith_edge",
+		"wing": "arsenal",
+		"name": "Lâmina do Ferreiro",
+		"cost": 32,
+		"description": "Bônus permanente de +6% em FOR (teto do GDD §9: +10%).",
+	},
+	{
+		"id": "collector_purse",
+		"wing": "arsenal",
+		"name": "Bolsa do Cobrador",
+		"cost": 40,
+		"description": "+10% de todo o ouro ganho em Descida (teto do GDD §9: +10%).",
 	},
 ]
 
