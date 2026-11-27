@@ -20,6 +20,8 @@ const TINT_WALL: Color = Color(0.42, 0.39, 0.38)
 const TINT_ROOF: Color = Color(0.16, 0.17, 0.2)
 const PROP_DARKEN: Color = Color(0.55, 0.55, 0.62)
 const TINT_FENCE: Color = Color(0.18, 0.19, 0.23)
+## Entulho espalhado (peça `debris`): recebe a textura de escombro.
+const PROP_DEBRIS: Color = Color(0.5, 0.5, 0.55)
 
 ## Assets com múltiplos MeshInstance3D internos devem ser colocados como Node3D e não em MultiMesh.
 ## Chave reservada em `batches` para as janelas acesas das casas (quads emissivos).
@@ -206,6 +208,20 @@ static func _piece_texture(tint: Color) -> Dictionary:
 		file_name = "ground_rubble.jpg"
 		paint = Color(0.8, 0.78, 0.82)
 		scale_f = 0.17
+	elif tint == TINT_STAIR or tint == TINT_STONE_BASE:
+		# Degraus, tabuleiros de ponte e colunas: pedra de calçamento, no mesmo tom escuro da cidade.
+		file_name = "stone_cobble.jpg"
+		paint = tint
+		scale_f = 0.3
+	elif tint == TINT_FENCE:
+		# Grades e ferragens: ardósia escura, para não ficarem como plástico liso.
+		file_name = "roof_slate.jpg"
+		paint = Color(0.5, 0.5, 0.56)
+		scale_f = 0.6
+	elif tint == PROP_DEBRIS:
+		file_name = "ground_rubble.jpg"
+		paint = Color(0.78, 0.76, 0.8)
+		scale_f = 0.3
 	if file_name.is_empty() or not ResourceLoader.exists(TEX_DIR + file_name):
 		return {}
 	return {"texture": load(TEX_DIR + file_name) as Texture2D, "tint": paint, "scale": scale_f}
@@ -590,7 +606,7 @@ static func _render_city_gate(batches: Dictionary, bp: ScenarioBlueprint, comp: 
 		elif dx == 1 or dx == 5:
 			_batch_add(batches, K_GRAVE + "stone-wall-damaged.glb", pos, 0.0, Vector3.ONE, TINT_WALL, true)
 		else:
-			_batch_add(batches, K_GRAVE + "debris.glb", pos, float(dx * 50), Vector3.ONE * 1.3, Color(0.5, 0.5, 0.55), false)
+			_batch_add(batches, K_GRAVE + "debris.glb", pos, float(dx * 50), Vector3.ONE * 1.3, PROP_DEBRIS, false)
 
 
 ## Braseiro: cesto de ferro escuro com chama âmbar (dois quads cruzados, sem luz dinâmica).
