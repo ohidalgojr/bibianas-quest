@@ -25,3 +25,4 @@ Thumbs.db
 # Claude Code: configuração pessoal e worktrees de sessão
 .claude/settings.local.json
 .claude/worktrees/
+__pycache__/
