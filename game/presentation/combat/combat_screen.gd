@@ -658,7 +658,7 @@ func _build() -> void:
 	enemy_row.add_child(enemy_info)
 	_enemy_name = Label.new()
 	enemy_info.add_child(_enemy_name)
-	_enemy_hp_bar = _bar(Color(0.75, 0.25, 0.25))
+	_enemy_hp_bar = _bar(Color(0.58, 0.17, 0.18))
 	enemy_info.add_child(_enemy_hp_bar)
 	_enemy_hp_label = Label.new()
 	_enemy_hp_label.add_theme_font_size_override("font_size", 16)
@@ -728,10 +728,10 @@ func _build() -> void:
 	var bars_row: HBoxContainer = HBoxContainer.new()
 	bars_row.add_theme_constant_override("separation", 8)
 	player_info.add_child(bars_row)
-	_player_hp_bar = _bar(Color(0.3, 0.7, 0.35))
+	_player_hp_bar = _bar(Color(0.55, 0.2, 0.2))
 	_player_hp_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bars_row.add_child(_player_hp_bar)
-	_player_mp_bar = _bar(Color(0.3, 0.45, 0.85))
+	_player_mp_bar = _bar(Color(0.25, 0.36, 0.6))
 	_player_mp_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bars_row.add_child(_player_mp_bar)
 	_player_effects = Label.new()
@@ -832,6 +832,8 @@ func _build() -> void:
 			ui_icon = IconRegistry.texture_for("ui", "potion")
 		if ui_icon != null:
 			_style_icon_button(button, ui_icon)
+		if action == "attack":
+			_emphasize_primary(button)
 		if action == "speed":
 			button.pressed.connect(_toggle_speed)
 		elif action == "luck":
@@ -991,6 +993,20 @@ func _toggle_lucky() -> void:
 	if session != null and not _busy and session.can_act():
 		session.toggle_lucky_coin()
 		_refresh_buttons()
+
+
+## Atacar é a ação principal: borda dourada e texto claro, para o olho achar primeiro (UX do combate).
+func _emphasize_primary(button: Button) -> void:
+	for state: String in ["normal", "hover", "pressed", "focus"]:
+		var box: StyleBoxFlat = StyleBoxFlat.new()
+		box.bg_color = Color(0.17, 0.14, 0.1) if state != "pressed" else Color(0.26, 0.2, 0.12)
+		box.border_color = Color(0.78, 0.62, 0.28)
+		box.set_border_width_all(2)
+		box.set_corner_radius_all(4)
+		box.content_margin_left = 10
+		box.content_margin_right = 10
+		button.add_theme_stylebox_override(state, box)
+	button.add_theme_color_override("font_color", Color(0.98, 0.9, 0.7))
 
 
 func _toggle_speed() -> void:
