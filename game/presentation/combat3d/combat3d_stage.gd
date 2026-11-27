@@ -28,18 +28,20 @@ const ARENA_HALF: int = 5
 ## Arenas pintadas 9:16 (ADR-0053, F-024): luta comum no beco; elite, mini boss e chefe na praça
 ## (até existir `arena-cidade-chefe`).
 ## Altura de referência (px) dos recortes das poses: todas têm a mesma escala de pixel.
-const HERO_REF_HEIGHT: float = 240.0
 const WALK_FRAMES: int = 4
 const FX_PATH: String = "res://assets/bibiana/fx/"
 ## Linha do tempo do golpe (s): caminhada até o inimigo, preparação com a espada no alto, bote, volta.
-const STRIKE_APPROACH: float = 0.44
-const STRIKE_WINDUP: float = 0.18
-const STRIKE_LUNGE: float = 0.08
-const STRIKE_RECOVER: float = 0.22
-const STRIKE_RETURN: float = 0.38
-const WALK_FRAME_SECONDS: float = 0.11
+## Coreografia do golpe (s), lida no ritmo de um RPG tático, não de um golpe de reflexo: caminhada com ciclo
+## de passos, preparação visível, tensão, golpe com peso, recuo em guarda. O impacto fica em cerca de 1,1 s.
+const STRIKE_APPROACH: float = 0.64
+const STRIKE_WINDUP: float = 0.30
+const STRIKE_HOLD: float = 0.09
+const STRIKE_LUNGE: float = 0.13
+const STRIKE_RECOVER: float = 0.30
+const STRIKE_RETURN: float = 0.52
+const WALK_FRAME_SECONDS: float = 0.12
 ## Distância (unidades) do inimigo em que a Bibiana para para bater (crítica de UX, seção 5).
-const STRIKE_REACH: float = 1.2
+const STRIKE_REACH: float = 1.5
 const ARENA_COMMON: String = "res://assets/bibiana/arenas/arena-cidade-rua.jpg"
 const ARENA_ELITE: String = "res://assets/bibiana/arenas/arena-cidade-praca.jpg"
 ## Cemitério e capela do Coveiro: só o chefe final (TASK-072).
@@ -63,6 +65,8 @@ var _backdrop: TextureRect
 ## Poses de combate da Bibiana (TASK-071): troca a textura do sprite de costas.
 var _hero_sprite: Sprite3D
 var _defending: bool = false
+var _hero_busy: bool = false
+var _return_tween: Tween
 var _hero_token: int = 0
 var _painted: bool = false
 
@@ -170,6 +174,7 @@ func setup(enemy_id: String, kind: int, mutation: String = "") -> void:
 	_hero_sprite = null
 	_defending = false
 	_hero_token += 1
+	_hero_busy = false
 	_build_arena(kind)
 	_spawn_actors(kind)
 	_apply_mutation(mutation)
@@ -195,7 +200,8 @@ func _spawn_actors(kind: int) -> void:
 	player_node.position = PLAYER_POS
 	player_node.rotation_degrees.y = PLAYER_YAW
 	_scene_root.add_child(player_node)
-	player_node.scale = Vector3.ONE * _scale_to_height(player_node, HEIGHT_PLAYER, 1.0)
+	# Poses em canvas comum: a figura em pé mede 1 unidade, então a escala é a altura de pé desejada.
+	player_node.scale = Vector3.ONE * (HEIGHT_PLAYER if ModelRegistry.is_pose_canvas(ModelRegistry.hero_id()) else _scale_to_height(player_node, HEIGHT_PLAYER, 1.0))
 	_add_contact_shadow(player_node, 0.9)
 	ModelRegistry.play(player_node, ModelRegistry.hero_id(), "idle")
 	for found: Node in player_node.find_children("*", "Sprite3D", true, false):
@@ -283,7 +289,7 @@ func hero_pose(pose: String) -> void:
 		return
 	var tex: Texture2D = ModelRegistry.sprite_texture(id)
 	_hero_sprite.texture = tex
-	_hero_sprite.pixel_size = 1.0 / HERO_REF_HEIGHT
+	_hero_sprite.pixel_size = 1.0 / ModelRegistry.figure_px(id)
 	_hero_sprite.offset = Vector2(0.0, float(tex.get_height()) * 0.5)
 
 
@@ -310,11 +316,17 @@ func _reset_hero_visual() -> void:
 func _apply_walk_stride(elapsed: float, forward: bool) -> void:
 	if _hero_sprite == null:
 		return
-	hero_pose("walk_%d" % (int(elapsed / WALK_FRAME_SECONDS) % WALK_FRAMES))
 	var phase: float = elapsed / WALK_FRAME_SECONDS
-	_hero_sprite.position = Vector3(sin(phase * PI) * 0.04, absf(sin(phase * PI)) * (0.14 if forward else 0.09), 0.0)
-	_hero_sprite.rotation_degrees = Vector3(0.0, 0.0, (5.5 if forward else -3.5) + sin(phase * PI) * 2.5)
-	_hero_sprite.scale = Vector3(1.0 + 0.035 * cos(phase * TAU), 1.0 - 0.035 * cos(phase * TAU), 1.0)
+	if forward:
+		# Ciclo de 4 quadros de passada (recortados no mesmo canvas, sem pulo) e um balanço mínimo do corpo.
+		hero_pose("walk_%d" % (int(phase) % WALK_FRAMES))
+		_hero_sprite.position = Vector3(0.0, absf(sin(phase * PI * 0.5)) * 0.035, 0.0)
+	else:
+		# Recuo em guarda: escudo erguido, passos curtos.
+		hero_pose("idle_guard")
+		_hero_sprite.position = Vector3(0.0, absf(sin(phase * PI * 0.5)) * 0.02, 0.0)
+	_hero_sprite.rotation_degrees = Vector3.ZERO
+	_hero_sprite.scale = Vector3.ONE
 
 
 static var _step_dust_tex: Texture2D
@@ -364,68 +376,81 @@ func hero_strike(crit: bool = false) -> void:
 	_defending = false
 	_hero_token += 1
 	var token: int = _hero_token
+	_hero_busy = true
 	var toward: Vector3 = (PLAYER_POS - ENEMY_POS).normalized()
 	var spot: Vector3 = ENEMY_POS + toward * STRIKE_REACH
+	# Tempo 1: caminhada. Arranca devagar, cruza e freia antes do alvo; poeira a cada dois passos.
 	var approach_dur: float = STRIKE_APPROACH * time_scale
-	var dust_a: bool = false
-	var dust_b: bool = false
+	var steps_done: int = 0
 	var walk_tween: Tween = create_tween().set_parallel(true)
-	walk_tween.tween_property(player_node, "position", spot, approach_dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	walk_tween.tween_property(player_node, "position", spot, approach_dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 	walk_tween.tween_method(func(t: float) -> void:
 		if token != _hero_token:
 			return
-		_apply_walk_stride(t, true)
-		var frac: float = t / maxf(approach_dur, 0.001)
-		if not dust_a and frac >= 0.25:
-			dust_a = true
-			_spawn_step_dust(player_node.position)
-		if not dust_b and frac >= 0.7:
-			dust_b = true
+		_apply_walk_stride(t / maxf(time_scale, 0.001), true)
+		var step: int = int(t / maxf(time_scale, 0.001) / (WALK_FRAME_SECONDS * 2.0))
+		if step > steps_done:
+			steps_done = step
 			_spawn_step_dust(player_node.position), 0.0, approach_dur, approach_dur)
 	await walk_tween.finished
 	if token != _hero_token:
 		return
-	# Tempo 2 — Preparação visível: ergue a espada e recua um passo para carregar o golpe.
+	# Tempo 2: preparação. Para, ergue a espada e carrega o peso para trás.
 	hero_pose("attack")
+	_hero_sprite.position = Vector3.ZERO
 	var windup_dur: float = STRIKE_WINDUP * time_scale
 	var windup_tween: Tween = create_tween().set_parallel(true)
-	windup_tween.tween_property(player_node, "position", spot + toward * 0.14, windup_dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	windup_tween.tween_property(_hero_sprite, "position", Vector3(0.0, 0.04, 0.0), windup_dur)
-	windup_tween.tween_property(_hero_sprite, "rotation_degrees:z", -7.0, windup_dur)
-	windup_tween.tween_property(_hero_sprite, "scale", Vector3(0.95, 1.07, 1.0), windup_dur)
+	windup_tween.tween_property(player_node, "position", spot + toward * 0.2, windup_dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	windup_tween.tween_property(_hero_sprite, "rotation_degrees:z", -5.0, windup_dur).set_trans(Tween.TRANS_SINE)
 	await windup_tween.finished
 	if token != _hero_token:
 		return
-	# Tempo 3 — Bote do golpe: projeta o tronco à frente e acerta o alvo no fim do arco.
+	# Tempo 3: tensão. Um instante imóvel com a espada no alto, para o olho ler "vai bater".
+	await get_tree().create_timer(STRIKE_HOLD * time_scale).timeout
+	if token != _hero_token:
+		return
+	# Tempo 4: golpe. Avança o peso, o arco de corte começa no meio do movimento e o impacto fecha o bote.
 	var lunge_dur: float = STRIKE_LUNGE * time_scale
 	var lunge_tween: Tween = create_tween().set_parallel(true)
-	lunge_tween.tween_property(player_node, "position", spot - toward * 0.24, lunge_dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	lunge_tween.tween_property(_hero_sprite, "position", Vector3.ZERO, lunge_dur)
-	lunge_tween.tween_property(_hero_sprite, "rotation_degrees:z", 13.0, lunge_dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	lunge_tween.tween_property(_hero_sprite, "scale", Vector3(1.09, 0.93, 1.0), lunge_dur)
+	lunge_tween.tween_property(player_node, "position", spot - toward * 0.15, lunge_dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	lunge_tween.tween_property(_hero_sprite, "rotation_degrees:z", 9.0, lunge_dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	var slash_at: Vector3 = enemy_node.position + Vector3(0.0, _enemy_height * 0.5, 0.0)
+	get_tree().create_timer(lunge_dur * 0.75).timeout.connect(func() -> void:
+		if token == _hero_token:
+			_spawn_fx("slash", slash_at, 6, 1.9 if not crit else 2.5, 0.3)
+			if crit:
+				_spawn_fx("crit", slash_at, 1, 2.6, 0.34))
 	await lunge_tween.finished
 	if token != _hero_token:
 		return
-	_spawn_fx("slash", enemy_node.position + Vector3(0.0, _enemy_height * 0.5, 0.0), 6, 2.4 if not crit else 3.0, 0.22)
-	if crit:
-		_spawn_fx("crit", enemy_node.position + Vector3(0.0, _enemy_height * 0.5, 0.0), 1, 2.6, 0.32)
 	_hero_return(token)
 
 
+## Depois do impacto: segura a pose um instante (o golpe "assenta") e recua em guarda até a marca.
 func _hero_return(token: int) -> void:
 	await get_tree().create_timer(STRIKE_RECOVER * time_scale).timeout
 	if token != _hero_token or player_node == null:
 		return
 	var return_dur: float = STRIKE_RETURN * time_scale
+	if _return_tween != null and _return_tween.is_valid():
+		_return_tween.kill()
 	var tween: Tween = create_tween().set_parallel(true)
+	_return_tween = tween
 	tween.tween_property(player_node, "position", PLAYER_POS, return_dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tween.tween_method(func(t: float) -> void:
 		if token == _hero_token:
-			_apply_walk_stride(t, false), 0.0, return_dur, return_dur)
+			_apply_walk_stride(t / maxf(time_scale, 0.001), false), 0.0, return_dur, return_dur)
 	await tween.finished
 	if token == _hero_token:
 		_reset_hero_visual()
 		hero_pose(_idle_pose())
+		_hero_busy = false
+
+
+## Espera a Bibiana terminar o golpe e voltar à marca antes do próximo evento (sem sobrepor animações).
+func hero_ready() -> void:
+	while _hero_busy and is_inside_tree() and time_scale > 0.0:
+		await get_tree().process_frame
 
 
 ## Reação da Bibiana a um golpe do inimigo: de escudo erguido (defendendo) solta faíscas, senão recua ferida.
@@ -433,6 +458,7 @@ func hero_react(damage_taken: bool = true) -> void:
 	if _hero_sprite == null or time_scale <= 0.0 or not is_inside_tree():
 		return
 	_hero_token += 1
+	_hero_busy = false
 	var token: int = _hero_token
 	_reset_hero_visual()
 	var at: Vector3 = PLAYER_POS + Vector3(0.0, 1.1, 0.0)
@@ -454,6 +480,7 @@ func hero_use_item() -> void:
 		return
 	_defending = false
 	_hero_token += 1
+	_hero_busy = false
 	var token: int = _hero_token
 	_reset_hero_visual()
 	hero_pose("item")
@@ -462,14 +489,26 @@ func hero_use_item() -> void:
 		hero_pose("back")
 
 
+## Interrompe o recuo em andamento (vitória/derrota logo após o golpe fatal não deslizam de volta).
+func _stop_return() -> void:
+	if _return_tween != null and _return_tween.is_valid():
+		_return_tween.kill()
+	if player_node != null:
+		player_node.position = PLAYER_POS
+
+
 func hero_victory() -> void:
 	_hero_token += 1
+	_hero_busy = false
+	_stop_return()
 	_reset_hero_visual()
 	hero_pose("victory")
 
 
 func hero_defeat() -> void:
 	_hero_token += 1
+	_hero_busy = false
+	_stop_return()
 	_reset_hero_visual()
 	hero_pose("defeat")
 

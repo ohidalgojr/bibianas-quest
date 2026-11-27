@@ -93,6 +93,22 @@ static func yaw_offset(id: String) -> float:
 	return float((MODELS[id] as Dictionary).get("yaw_offset", 0.0))
 
 
+## Poses da Guerreira num canvas comum (440x330) ancorado nos pés (`tools/make_pose_set.py`): a figura em pé
+## mede [constant POSE_REF_HEIGHT] px e o pé do canvas é o chão, então trocar de pose não move nem muda a escala.
+const POSE_REF_HEIGHT: float = 240.0
+
+
+static func is_pose_canvas(id: String) -> bool:
+	return id.begins_with("bibiana_warrior_")
+
+
+## Altura em px da figura de referência do sprite: 240 nas poses em canvas comum, senão a altura da imagem.
+static func figure_px(id: String) -> float:
+	if is_pose_canvas(id):
+		return POSE_REF_HEIGHT
+	return float(sprite_texture(id).get_height())
+
+
 ## Verdadeiro quando o inimigo é um sprite 2D (ADR-0052).
 static func has_sprite(id: String) -> bool:
 	return MODELS.has(id) and (MODELS[id] as Dictionary).has("sprite") \
@@ -136,7 +152,7 @@ static func _spawn_sprite(id: String, entry: Dictionary) -> Node3D:
 	var tex: Texture2D = load(entry["sprite"] as String) as Texture2D
 	var sprite: Sprite3D = Sprite3D.new()
 	sprite.texture = tex
-	sprite.pixel_size = 1.0 / float(maxi(tex.get_height(), 1))
+	sprite.pixel_size = 1.0 / maxf(figure_px(id), 1.0)
 	sprite.offset = Vector2(0.0, float(tex.get_height()) * 0.5)
 	sprite.flip_h = bool(entry.get("flip", false))
 	sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y

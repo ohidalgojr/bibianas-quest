@@ -214,6 +214,9 @@ func _play(events: Array[CombatEvent]) -> void:
 	_busy = true
 	_refresh_buttons()
 	for event: CombatEvent in events:
+		# Não começa o próximo evento enquanto a Bibiana ainda volta à marca (sem animações sobrepostas).
+		if _stage != null:
+			await _stage.hero_ready()
 		# Golpe da Bibiana: caminha até o inimigo e só aplica o dano no instante do impacto (TASK-071 / TASK-074).
 		var swing: bool = _stage != null and _is_player_swing(event)
 		if swing:

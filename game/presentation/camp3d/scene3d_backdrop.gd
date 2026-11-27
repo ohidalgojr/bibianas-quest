@@ -33,14 +33,14 @@ var _fire_light: OmniLight3D
 ## diorama 3D, com a Bibiana e o NPC como sprites. Posições em px de uma tela 540x960 (pés).
 const ARENAS: String = "res://assets/bibiana/arenas/"
 const PAINTED: Dictionary = {
-	"campfire": {"arena": "arena-fogueira-acesa.jpg", "shift": 300.0, "hero": Vector2(150, 410), "hero_h": 155.0, "pose": "camp", "flip": true},
+	"campfire": {"arena": "arena-fogueira-acesa.jpg", "shift": 300.0, "hero": Vector2(150, 410), "hero_h": 215.0, "pose": "camp", "flip": true},
 	"shop": {"arena": "arena-loja.jpg", "shift": 330.0, "hero": Vector2(120, 410), "hero_h": 210.0, "pose": "right", "npc": "shop_keeper", "npc_at": Vector2(400, 345), "npc_h": 190.0},
 	"chest": {"arena": "arena-cidade-rua.jpg", "shift": 330.0, "hero": Vector2(170, 410), "hero_h": 210.0, "pose": "right", "npc": "iron_chest", "npc_at": Vector2(370, 400), "npc_h": 120.0, "glow": Vector2(370, 360)},
 	"event": {"arena": "arena-cidade-praca.jpg", "shift": 300.0, "hero": Vector2(170, 410), "hero_h": 210.0, "pose": "right", "no_hero": true, "npc": "gothic_tombstone", "npc_at": Vector2(380, 395), "npc_h": 150.0},
 	"reward": {"arena": "bg-reward-shrine.jpg", "shift": 300.0, "hero": Vector2(270, 410), "hero_h": 220.0},
 	"home": {"arena": "arena-home-santuario.jpg", "shift": 260.0, "hero": Vector2(270, 440), "hero_h": 240.0},
 	"victory": {"arena": "arena-cidade-praca.jpg", "shift": 300.0, "hero": Vector2(270, 410), "hero_h": 220.0},
-	"defeat": {"arena": "bg-defeat.jpg", "shift": 300.0, "hero": Vector2(270, 415), "hero_h": 150.0, "pose": "defeat"},
+	"defeat": {"arena": "bg-defeat.jpg", "shift": 300.0, "hero": Vector2(270, 415), "hero_h": 215.0, "pose": "defeat"},
 }
 
 var _painted: bool = false
@@ -147,7 +147,7 @@ func _build_painted() -> void:
 
 func _painted_sprite(id: String, feet: Vector2, height: float, flip: bool = false) -> Control:
 	var tex: Texture2D = ModelRegistry.sprite_texture(id)
-	var factor: float = height / float(tex.get_height())
+	var factor: float = height / ModelRegistry.figure_px(id)
 	var size_px: Vector2 = Vector2(float(tex.get_width()), float(tex.get_height())) * factor
 	var holder: Control = Control.new()
 	holder.position = feet
@@ -167,7 +167,7 @@ func _painted_sprite(id: String, feet: Vector2, height: float, flip: bool = fals
 	shadow.texture = shadow_tex
 	shadow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	shadow.stretch_mode = TextureRect.STRETCH_SCALE
-	shadow.size = Vector2(size_px.x * 1.0, maxf(size_px.y * 0.14, 16.0))
+	shadow.size = Vector2(height * 0.6, maxf(height * 0.13, 16.0))
 	shadow.position = Vector2(-shadow.size.x * 0.5, -shadow.size.y * 0.5)
 	shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	holder.add_child(shadow)
