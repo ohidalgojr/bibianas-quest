@@ -454,8 +454,8 @@ Exemplos de malditos: Anel do Cobrador (+30% de dano, mas perde 5 de ouro por tu
 
 ### Drops e inventário
 
-- Inimigos sempre dão moedas. Chance de equipamento: 12% comum, 35% elite, garantido raro em mini boss (valores iniciais).
-- **No protótipo (ADR-0022, ADR-0032, ADR-0033):** inimigos comuns, mutados, elites e mini bosses soltam também um consumível de cura (30%, 45%, 50% e 65%). A chance base de equipamento é 12% comum, 30% mutado, 35% elite e **100% mini boss**. A raridade do equipamento sai de pesos: comum 30% gasto, 55% comum, 15% incomum; mutado 35% comum, 45% incomum, 20% raro; elite 30% comum, 45% incomum, 25% raro; mini boss **100% raro**. Inimigos mutados também têm 12% de chance (+SORTE) de soltar Moeda da Sorte e 15% (+SORTE) de soltar Galhos Secos; o mini boss garante **1 Galho Seco e 1 Moeda da Sorte (100%)**. O chefe não solta equipamento. Itens raros só caem; não entram na loja. O jogador decide na hora: Equipar (o item trocado é vendido a 40%) ou Vender o drop a 40% (seção 15); sair da loja vende o drop pendente.
+- Inimigos sempre dão moedas. Chance de equipamento: 20% comum, 45% elite, garantido raro em mini boss (valores iniciais).
+- **No protótipo (ADR-0022, ADR-0032, ADR-0033):** inimigos comuns, mutados, elites e mini bosses soltam também um consumível de cura (40%, 52%, 55% e 65%). A chance base de equipamento é 20% comum, 38% mutado, 45% elite e **100% mini boss** (ADR-0069). A raridade do equipamento sai de pesos: comum 30% gasto, 55% comum, 15% incomum; mutado 35% comum, 45% incomum, 20% raro; elite 30% comum, 45% incomum, 25% raro; mini boss **100% raro**. Inimigos mutados também têm 12% de chance (+SORTE) de soltar Moeda da Sorte e 15% (+SORTE) de soltar Galhos Secos; o mini boss garante **1 Galho Seco e 1 Moeda da Sorte (100%)**. O chefe não solta equipamento. Itens raros só caem; não entram na loja. O jogador decide na hora: Equipar (o item trocado é vendido a 40%) ou Vender o drop a 40% (seção 15); sair da loja vende o drop pendente.
 - O nível do item acompanha o cenário. Qualidade vem de pesos de raridade que sobem com a profundidade.
 - Inventário: 8 consumíveis e 6 equipamentos reserva. Passou disso, o jogador vende algo na hora.
 - Ao morrer, o jogador perde tudo o que carrega na Descida. Nada do inventário vai para o Santuário, a não ser Almas e o que foi forjado.
@@ -659,7 +659,7 @@ A economia deve ser apertada: o jogador nunca consegue comprar tudo o que quer, 
 ### Fontes e valores iniciais
 
 ```latex
-\text{Moedas por inimigo} = \text{round}(10 \times N_{inimigo} \times U(0{,}8;\,1{,}2) \times m_{tipo})
+\text{Moedas por inimigo} = \text{round}(16 \times N_{inimigo} \times U(0{,}8;\,1{,}2) \times m_{tipo})
 ```
 
 - m\_tipo: comum 1, elite 1,5, mini boss 2,5, chefe 4, roaming boss 3.

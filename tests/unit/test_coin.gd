@@ -48,9 +48,9 @@ func test_luck_raises_equipment_drop_chance_up_to_the_cap() -> void:
 		plain += 1 if RunRules.equipment_drops("common", loot, 0) else 0
 		lucky += 1 if RunRules.equipment_drops("common", loot, 8) else 0
 		capped += 1 if RunRules.equipment_drops("common", loot, 99) else 0
-	assert_between(plain, 4000 * 10 / 100, 4000 * 14 / 100, "12% sem SORTE")
-	assert_between(lucky, 4000 * 18 / 100, 4000 * 22 / 100, "20% com SORTE 8")
-	assert_between(capped, 4000 * 25 / 100, 4000 * 29 / 100, "27% no teto de +15")
+	assert_between(plain, 4000 * 18 / 100, 4000 * 22 / 100, "20% sem SORTE")
+	assert_between(lucky, 4000 * 26 / 100, 4000 * 30 / 100, "28% com SORTE 8")
+	assert_between(capped, 4000 * 33 / 100, 4000 * 37 / 100, "35% no teto de +15")
 
 
 func test_luck_shifts_rarity_weights_toward_the_rare() -> void:

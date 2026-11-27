@@ -27,8 +27,8 @@ func test_equipment_drop_chances_follow_gdd_section_10() -> void:
 		common += 1 if RunRules.equipment_drops("common", loot) else 0
 		elite += 1 if RunRules.equipment_drops("elite", loot) else 0
 		boss += 1 if RunRules.equipment_drops("boss", loot) else 0
-	assert_between(common, 4000 * 10 / 100, 4000 * 14 / 100, "perto de 12%")
-	assert_between(elite, 4000 * 32 / 100, 4000 * 38 / 100, "perto de 35%")
+	assert_between(common, 4000 * 18 / 100, 4000 * 22 / 100, "perto de 20%")
+	assert_between(elite, 4000 * 42 / 100, 4000 * 48 / 100, "perto de 45%")
 	assert_eq(boss, 0)
 
 

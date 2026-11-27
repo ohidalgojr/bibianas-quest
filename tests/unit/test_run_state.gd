@@ -77,7 +77,7 @@ func test_victory_gives_power_gold_and_opens_shop() -> void:
 	var old_max: int = run.player_stats().max_hp
 	assert_true(run.finish_fight())
 	assert_almost_eq(run.power, 1.0 + 0.4 * 3, 0.0001)
-	assert_between(run.gold, 24, 36, "10 × 3 × U(0,8; 1,2)")
+	assert_between(run.gold, 38, 58, "16 × 3 × U(0,8; 1,2)")
 	var new_max: int = run.player_stats().max_hp
 	assert_eq(run.hp, hp_after_fight + new_max - old_max, "o crescimento não cura nem fere (ADR-0011)")
 	assert_eq(run.phase, RunState.Phase.SHOP)

@@ -7,7 +7,7 @@ extends RefCounted
 const POWER_PER_LEVEL: float = 0.4
 const STARTING_POWER: float = 1.0
 ## GDD §15: moedas por inimigo = round(10 × N × U(0,8; 1,2) × m_tipo) (era 6; ADR-0027).
-const GOLD_PER_LEVEL: float = 10.0
+const GOLD_PER_LEVEL: float = 16.0
 const GOLD_VARIANCE_LOW: float = 0.8
 const GOLD_VARIANCE_HIGH: float = 1.2
 ## GDD §9, §11 e §15: m_tipo por tipo de inimigo (mutado dá ×1,5 de Poder e ouro; ADR-0032).
@@ -61,9 +61,9 @@ const ECHOES_PER_NODE: int = 1
 const ECHOES_PER_BOSS: int = 5
 
 ## GDD §10, §11 e §13: chance de equipamento por inimigo (mutados têm drop melhor, ADR-0032; mini boss 100% raro, ADR-0033).
-const DROP_EQUIPMENT_PERCENT: Dictionary = {"common": 12, "mutated": 30, "elite": 35, "mini_boss": 100}
+const DROP_EQUIPMENT_PERCENT: Dictionary = {"common": 20, "mutated": 38, "elite": 45, "mini_boss": 100}
 ## Consumível que cura HP: não está no GDD, proposta do ADR-0022.
-const DROP_CONSUMABLE_PERCENT: Dictionary = {"common": 30, "mutated": 45, "elite": 50, "mini_boss": 65}
+const DROP_CONSUMABLE_PERCENT: Dictionary = {"common": 40, "mutated": 52, "elite": 55, "mini_boss": 65}
 ## GDD §10, §11 e §13: o raro vem de elites, mutados e mini boss (100% raro no mini boss; ADR-0022, ADR-0032, ADR-0033).
 const DROP_RARITY_WEIGHTS: Dictionary = {
 	"common": {"worn": 30, "common": 55, "uncommon": 15},
