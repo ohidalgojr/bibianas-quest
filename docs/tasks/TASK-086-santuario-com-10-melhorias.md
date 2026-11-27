@@ -42,4 +42,4 @@ Suíte 397/397. Print `docs/tasks/prints/TASK-086-santuario.png` (Biblioteca; Ar
 
 ## Revisão cruzada
 
-Pendente.
+Aprovada por revisor cruzado em 2026-11-27 (P0 nenhum; P1 corrigidos).

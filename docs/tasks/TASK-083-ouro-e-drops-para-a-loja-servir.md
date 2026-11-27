@@ -41,4 +41,4 @@ Suíte 395/395 (`RULES_VERSION` 25). Testes de distribuição e de ouro atualiza
 
 ## Revisão cruzada
 
-Pendente.
+Aprovada por revisor cruzado em 2026-11-27 (P0 nenhum; P1 corrigidos).

@@ -17,6 +17,8 @@ Biblioteca: Tomo do Segundo Fôlego (22 Ecos, inicia com a skill), Crônica do C
 Arsenal: Cinto de Poções (14, +1 Poção Turva inicial), Lâmina do Ferreiro (32, +6% FOR), Bolsa do Cobrador (40, +10% de todo ouro ganho; no mínimo +1 por ganho).
 Total 10 melhorias e 213 Ecos. Os efeitos são opcionais por desbloqueio: sem eles a Descida é idêntica, então sementes e `RULES_VERSION` (25) não mudam. Constantes em `SanctuaryRules`; efeitos em `RunState`.
 
+**Leitura do teto (a confirmar pelo Orlando):** o GDD §9 diz que bônus numéricos permanentes "somam" no máximo +10%. Aqui o teto vale por atributo (HP, DEF e FOR, cada um no máximo +10%); ouro (+10%) e SORTE (+2) são bônus de economia e de sorte, fora dessa soma. Se a leitura correta for a soma total, reduzir Pele de Ferro, Lâmina do Ferreiro e Bolsa do Cobrador.
+
 ## Alternativas
 
 - Subir os Ecos por vitória: descartado, só acelera o fim da meta.

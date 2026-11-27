@@ -40,4 +40,4 @@ Suíte 397/397. Print `docs/tasks/prints/TASK-087-combate.png` (lavapipe).
 
 ## Revisão cruzada
 
-Pendente.
+Pendente: a UI do combate não passou por revisão própria.

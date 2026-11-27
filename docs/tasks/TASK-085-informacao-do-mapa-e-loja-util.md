@@ -42,4 +42,4 @@ Suíte 396/396. Print `docs/tasks/prints/TASK-085-mapa-poder.png`. Não joguei u
 
 ## Revisão cruzada
 
-Pendente.
+Aprovada por revisor cruzado em 2026-11-27 (P0 nenhum; P1 corrigidos).

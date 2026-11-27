@@ -40,4 +40,4 @@ Suíte 395/395. Print `docs/tasks/prints/TASK-084-tabuleiro.png` (lavapipe). Nã
 
 ## Revisão cruzada
 
-Pendente.
+Aprovada por revisor cruzado em 2026-11-27 (P0 nenhum; P1 corrigidos).

@@ -21,7 +21,7 @@ const TINT_ROOF: Color = Color(0.16, 0.17, 0.2)
 const PROP_DARKEN: Color = Color(0.55, 0.55, 0.62)
 const TINT_FENCE: Color = Color(0.18, 0.19, 0.23)
 ## Entulho espalhado (peça `debris`): recebe a textura de escombro.
-const PROP_DEBRIS: Color = Color(0.5, 0.5, 0.55)
+const PROP_DEBRIS: Color = Color(0.5, 0.5, 0.56)
 
 ## Assets com múltiplos MeshInstance3D internos devem ser colocados como Node3D e não em MultiMesh.
 ## Chave reservada em `batches` para as janelas acesas das casas (quads emissivos).
